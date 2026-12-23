@@ -55,7 +55,7 @@ function menu(open){$('drawer').hidden=!open;$('drawerBackdrop').hidden=!open;$(
 $('menuBtn').onclick=()=>menu($('drawer').hidden);$('closeMenu').onclick=()=>menu(false);$('drawerBackdrop').onclick=()=>menu(false);
 $('creditsBtn').onclick=()=>$('credits').showModal();document.querySelector('.dialog-close').onclick=()=>$('credits').close();
 config.forEach((c,i)=>{const b=document.createElement('button');b.className='model-item';b.dataset.key=c.key;b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span><span><strong>'+c.name+'</strong><small>'+c.desc+'</small></span><span class="arrow">›</span>';b.onclick=()=>{menu(false);if(current?.key!==c.key||!model)selectModel(c);};$('modelMenu').append(b);});
-function updateButtons(){for(const b of $('actionBar').children){b.disabled=busy||!model||(arMode==='xr'&&!placed);const is=anim?.key===b.dataset.id;b.classList.toggle('active',!!is);b.setAttribute('aria-pressed',String(!!is));b.querySelector('.label').textContent=is&&current.actions.length===1?(current.key==='zombie'?'หยุดเอฟเฟกต์':'หยุด / เล่นใหม่'):b.dataset.label;}}
+function updateButtons(){for(const b of $('actionBar').children){b.disabled=busy||!model||(arMode==='xr'&&!placed);const is=anim?.key===b.dataset.id;b.classList.toggle('active',!!is);b.setAttribute('aria-pressed',String(!!is));b.querySelector('.label').textContent=is&&current.actions.length===1?(current.key==='zombie'?'หยุดเอฟเฟกต์':'หยุด / เล่นใหม่'):b.dataset.label;}syncExpandedActions();}
 function setupUi(){const i=config.indexOf(current);$('modelName').textContent=current.name;$('modelDesc').textContent=current.desc;$('category').textContent=current.category;$('modelCount').textContent=String(i+1).padStart(2,'0')+' / '+String(config.length).padStart(2,'0');$('warning').hidden=current.key!=='zombie';$('actionBar').classList.toggle('gundam-actions',current.key==='gundam');$('actionBar').innerHTML='';$('actionBar').classList.toggle('single',current.actions.length===1);for(const [id,label,icon] of current.actions){const b=document.createElement('button');b.dataset.id=id;b.dataset.label=label;b.className='action';b.innerHTML='<span class="action-icon">'+icon+'</span><span class="label">'+label+'</span>';b.onclick=()=>startAction(id);$('actionBar').append(b);}for(const b of $('modelMenu').children)b.classList.toggle('selected',b.dataset.key===current.key);updateButtons();}
 function disposeTree(node){if(!node)return;const g=new Set(),m=new Set(),t=new Set();node.traverse(o=>{if(o.geometry)g.add(o.geometry);if(o.material){for(const mt of Array.isArray(o.material)?o.material:[o.material]){m.add(mt);for(const v of Object.values(mt))if(v?.isTexture&&v!==scene.environment)t.add(v);}}});g.forEach(x=>x.dispose());m.forEach(x=>x.dispose());t.forEach(x=>{x.dispose();x.source?.data?.close?.();});}
 function resetTransforms(){if(modelGroup){modelGroup.position.set(0,0,0);modelGroup.rotation.set(0,0,0);}for(const [b,p] of rest){b.position.copy(p.p);b.quaternion.copy(p.q);b.scale.copy(p.s);}model?.updateMatrixWorld(true);}
@@ -111,6 +111,7 @@ function resetView(){
  fitView(model,V(...current.view),current.key==='fnaf'?1.06:current.key==='godzilla'?1.12:1.14);
 }
 $('resetBtn').onclick=()=>{if(arMode==='xr'){placed=false;anchor.visible=false;toast('เล็งพื้นแล้วแตะเพื่อวางใหม่');}else resetView();};
+let photoStarfield=null;
 function buildStarfield(){
  const c=document.createElement('canvas');c.width=1200;c.height=900;const ctx=c.getContext('2d');
  ctx.fillStyle='#000';ctx.fillRect(0,0,c.width,c.height);let seed=7108;
@@ -120,6 +121,7 @@ function buildStarfield(){
    ctx.fillStyle='rgba(225,237,255,'+opacity+')';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
    if(r>1.55){const glow=ctx.createRadialGradient(x,y,0,x,y,6);glow.addColorStop(0,'rgba(185,213,255,.32)');glow.addColorStop(1,'rgba(185,213,255,0)');ctx.fillStyle=glow;ctx.fillRect(x-6,y-6,12,12);}
  }
+ photoStarfield=c;
  $('viewer').style.setProperty('--starfield','url("'+c.toDataURL('image/png')+'")');
 }
 buildStarfield();
@@ -561,6 +563,7 @@ async function enterCamera(){if(!navigator.mediaDevices?.getUserMedia){toast('�
 function closeCamera(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('cameraVideo').pause();$('cameraVideo').srcObject=null;$('viewer').classList.remove('camera');set3dMode();}
 function set3dMode(){arMode='3d';document.body.classList.remove('xr');$('modeTag').querySelector('span').textContent='3D VIEW';$('arBtn').classList.remove('on');$('arBtn').querySelector('span').textContent='เปิดกล้อง AR';$('modeNote').textContent='โหมด 3D พร้อมใช้งาน • AR ต้องอนุญาตกล้อง';$('hint').textContent='ลากเพื่อหมุน · บีบสองนิ้วเพื่อซูม';$('arHint').hidden=true;anchor.position.set(0,0,0);anchor.quaternion.identity();anchor.scale.setScalar(1);anchor.visible=true;ground.visible=current?.key!=='ae86'&&current?.key!=='zombie'&&current?.key!=='gundam';controls.enabled=true;placed=false;resize();resetView();updateButtons();}
 async function enterXR(){
+ if(expanded)setExpanded(false);
  try{
   const session=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test','dom-overlay'],domOverlay:{root:$('app')},optionalFeatures:['local-floor','light-estimation']});
   xrSession=session;renderer.xr.setReferenceSpaceType('local');await renderer.xr.setSession(session);arMode='xr';placed=false;controls.enabled=false;anchor.visible=false;ground.visible=false;document.body.classList.add('xr');$('modeTag').querySelector('span').textContent='WORLD AR';$('arBtn').classList.add('on');$('arBtn').querySelector('span').textContent='ออกจาก AR';$('arHint').hidden=false;$('arHint').textContent='เล็งกล้องไปที่พื้นเรียบ รอวงแหวน แล้วแตะพื้นเพื่อวางโมเดล';
@@ -582,6 +585,88 @@ $('viewer').addEventListener('pointermove',e=>{if(arMode!=='xr'||!placed||!xrPoi
 for(const n of ['pointerup','pointercancel','pointerleave'])$('viewer').addEventListener(n,e=>{xrPointers.delete(e.pointerId);pinchDistance=0;});
 let xrSupported=false;if(navigator.xr?.isSessionSupported)navigator.xr.isSessionSupported('immersive-ar').then(x=>xrSupported=x).catch(()=>{});
 function xrFrame(frame){if(!frame||!xrSession||!hitSource||placed||!reticle)return;const ref=renderer.xr.getReferenceSpace();const hits=frame.getHitTestResults(hitSource);reticle.visible=hits.length>0;if(hits.length){const pose=hits[0].getPose(ref);if(pose)reticle.matrix.fromArray(pose.transform.matrix);}}
+// Expanded viewer and composited snapshots (model plus camera feed when in CAMERA AR).
+let expanded=false, photoUrl=null, photoFile=null, takingPhoto=false;
+function syncExpandedActions(){
+ const bar=$('fullActions');if(!bar)return;
+ const regular=[...$('actionBar').children];
+ if(bar.children.length!==regular.length||regular.some((b,i)=>bar.children[i]?.dataset.id!==b.dataset.id)){
+  bar.replaceChildren(...regular.map(b=>{
+   const a=document.createElement('button');a.dataset.id=b.dataset.id;a.onclick=()=>startAction(b.dataset.id);return a;
+  }));
+ }
+ regular.forEach((b,i)=>{const a=bar.children[i];a.textContent=b.dataset.label;a.disabled=b.disabled;a.classList.toggle('active',b.classList.contains('active'));a.setAttribute('aria-pressed',b.getAttribute('aria-pressed')||'false');});
+}
+function setExpanded(on){
+ if(on&&arMode==='xr'){toast('โหมด WORLD AR แสดงเต็มจออยู่แล้ว');return;}
+ if(expanded===on)return;
+ const oldAspect=camera.aspect;
+ expanded=on;document.body.classList.toggle('viewer-expanded',on);
+ $('expandedControls').hidden=!on;
+ $('expandBtn').setAttribute('aria-pressed',String(on));
+ $('expandBtn').setAttribute('aria-label',on?'ออกจากหน้าจอขยาย':'ขยายเต็มหน้าจอ');
+ $('expandBtn').title=on?'ออกจากหน้าจอขยาย':'ขยายเต็มหน้าจอ';
+ $('expandBtn').querySelector('path').setAttribute('d',on?'M3 8h5V3m13 5h-5V3M3 16h5v5m13-5h-5v5':'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5');
+ resize();
+ // Preserve the user's orbit angle and scale the distance only to compensate for aspect change.
+ if(controls.enabled&&oldAspect>0&&camera.aspect>0){
+  const factor=Math.max(1,1/camera.aspect)/Math.max(1,1/oldAspect)*(on?.90:1/.90);
+  camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target);controls.update();
+ }
+ syncExpandedActions();
+}
+$('expandBtn').onclick=()=>setExpanded(!expanded);
+$('fullCloseBtn').onclick=()=>setExpanded(false);
+$('fullArBtn').onclick=async()=>{if(current?.key==='zombie'&&anim)stopAction();if(arMode==='camera'){closeCamera();return;}if(!model||busy){toast('กรุณารอโหลดโมเดลให้เสร็จ');return;}await enterCamera();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&expanded&&!$('photoDialog').open)setExpanded(false);});
+function drawCover(ctx,source,w,h){
+ const sw=source.videoWidth||source.width,sh=source.videoHeight||source.height;
+ if(!sw||!sh)return;
+ const scale=Math.max(w/sw,h/sh),dw=sw*scale,dh=sh*scale;
+ ctx.drawImage(source,(w-dw)/2,(h-dh)/2,dw,dh);
+}
+function takePhoto(){
+ if(takingPhoto||busy||!model)return toast('กรุณารอโมเดลพร้อมก่อนถ่ายภาพ');
+ if(arMode==='xr')return toast('โหมด WORLD AR ไม่สามารถถ่ายภาพกล้องโดยตรงได้');
+ const video=$('cameraVideo');
+ if(arMode==='camera'&&video.readyState<2)return toast('กรุณารอภาพกล้องก่อนถ่าย');
+ takingPhoto=true;
+ try{
+  resize();renderWithGlow();
+  const source=renderer.domElement,output=document.createElement('canvas');
+  output.width=source.width;output.height=source.height;
+  const w=output.width,h=output.height,ctx=output.getContext('2d'),v=$('viewer');
+  if(arMode==='camera'){
+   ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
+   if(getComputedStyle(video).visibility!=='hidden'){
+    ctx.filter=getComputedStyle(video).filter;drawCover(ctx,video,w,h);ctx.filter='none';
+   }
+  }else if(current.key==='gundam'){ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);if(photoStarfield)drawCover(ctx,photoStarfield,w,h);}
+  else if(current.key==='zombie'){ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);}
+  else{const g=ctx.createRadialGradient(w*.5,h*.36,0,w*.5,h*.36,Math.max(w,h)*.8);g.addColorStop(0,'#323b43');g.addColorStop(.65,'#171e24');g.addColorStop(1,'#11171b');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
+  // Capture immediately after rendering so WebGL's non-preserved buffer is still valid.
+  ctx.filter=getComputedStyle($('canvasHost')).filter;ctx.drawImage(source,0,0,w,h);ctx.filter='none';
+  if(current.key==='zombie'){
+   if(!$('blackout').hidden){ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);}
+   if(!$('catGrain').hidden){ctx.save();ctx.globalAlpha=parseFloat(getComputedStyle($('catGrain')).opacity)||.7;ctx.globalCompositeOperation='overlay';ctx.drawImage($('catGrain'),0,0,w,h);ctx.restore();}
+   if(!$('catFlicker').hidden){ctx.fillStyle='rgba(0,0,0,'+(parseFloat(getComputedStyle($('catFlicker')).opacity)||0)+')';ctx.fillRect(0,0,w,h);}
+   if(!$('bloodOverlay').hidden){ctx.save();ctx.globalAlpha=parseFloat(getComputedStyle($('bloodOverlay')).opacity)||0;ctx.drawImage($('bloodOverlay'),0,0,w,h);ctx.restore();}
+  }
+  const filename='AR-Gallery-'+current.key+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.png';
+  output.toBlob(blob=>{
+   takingPhoto=false;if(!blob){toast('บันทึกภาพไม่สำเร็จ');return;}
+   if(photoUrl)URL.revokeObjectURL(photoUrl);
+   photoUrl=URL.createObjectURL(blob);photoFile=new File([blob],filename,{type:'image/png'});
+   $('photoPreview').src=photoUrl;$('photoDownload').href=photoUrl;$('photoDownload').download=filename;
+   $('photoShare').hidden=!(navigator.canShare?.({files:[photoFile]})&&navigator.share);
+   $('photoDialog').showModal();
+  },'image/png');
+ }catch(e){takingPhoto=false;console.warn(e);toast('ถ่ายภาพไม่สำเร็จ กรุณาลองใหม่');}
+}
+$('photoBtn').onclick=takePhoto;
+$('photoClose').onclick=()=>$('photoDialog').close();
+$('photoShare').onclick=async()=>{if(!photoFile)return;try{await navigator.share({files:[photoFile],title:'AR Gallery'});}catch(e){if(e.name!=='AbortError')toast('แชร์ภาพไม่สำเร็จ');}};
+
 renderer.setAnimationLoop((now,frame)=>{const dt=Math.max(0,Math.min(1.0,(now-framePrev)/1000));framePrev=now;xrFrame(frame);step(dt);if(!renderer.xr.isPresenting&&controls.enabled)controls.update();renderWithGlow();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(anim)stopAction();if(arMode==='camera')closeCamera();}});
 window.addEventListener('pagehide',()=>{stopAudio();stream?.getTracks().forEach(t=>t.stop());});

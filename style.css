@@ -51,3 +51,29 @@ body.xr .actionbar.gundam-actions{display:grid;grid-template-columns:repeat(4,mi
 .gundam-actions{grid-template-columns:repeat(3,minmax(0,1fr));}
 @media(max-width:760px){.gundam-actions{grid-template-columns:repeat(3,minmax(0,1fr));}.gundam-actions .action{font-size:12px;}}
 body.xr .actionbar.gundam-actions{grid-template-columns:repeat(3,minmax(0,1fr));}
+
+/* Expanded mobile/desktop viewer: overlay rather than relying on element Fullscreen API. */
+.viewer-tools{display:flex;align-items:center;gap:8px;pointer-events:auto}
+.viewer-tools button{background:#192125d9}
+#expandedControls[hidden],#photoShare[hidden]{display:none}
+body.viewer-expanded{overflow:hidden}
+body.viewer-expanded #viewer{position:fixed;inset:0;width:100%;height:100%;height:100dvh;min-height:0;max-height:none;border:0;border-radius:0;z-index:16}
+body.viewer-expanded .viewer-top{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right))}
+body.viewer-expanded .viewer-bottom{display:none}
+body.viewer-expanded #expandedControls{position:absolute;z-index:8;left:12px;right:12px;bottom:max(16px,calc(env(safe-area-inset-bottom) + 10px));display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none}
+#fullActions{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;max-width:100%;pointer-events:auto}
+#fullActions button{background:#171f25db;border:1px solid #ffffff36;border-radius:999px;padding:9px 13px;font-size:12px;font-weight:650;min-height:38px}
+#fullActions button.active{border-color:#5ae5a5;background:#214b39}
+.capture-bar{display:flex;align-items:center;gap:26px;pointer-events:auto}
+.capture-bar .icon-btn{background:#192125df}
+#photoBtn{width:66px;height:66px;border-radius:50%;border:3px solid #fff;background:#f9fafb;box-shadow:0 0 0 4px #0006;color:#192125;display:grid;place-items:center}
+#photoBtn svg{width:29px;height:29px}
+#photoBtn:active{transform:scale(.95)}
+body.xr #expandBtn{display:none}
+#photoDialog{padding:16px;max-width:min(95vw,640px);width:max-content;max-height:92dvh;overflow:auto}
+.photo-head{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.photo-head h2{font-size:17px;margin:0}
+#photoPreview{display:block;margin:12px auto 0;max-width:min(82vw,600px);max-height:65dvh;object-fit:contain;border-radius:8px}
+.photo-actions{display:flex;gap:10px;justify-content:center}
+.photo-actions a,.photo-actions button{background:#2fd289;color:#10251c;font-weight:750;border-radius:11px;padding:11px 17px;text-decoration:none;font-size:14px}
+#photoDialog p{text-align:center}

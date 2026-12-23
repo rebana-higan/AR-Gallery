@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101316"><title>AR Gallery — 3D Showcase</title>
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=12">
 <script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
 <body>
@@ -12,13 +12,17 @@
 <main>
 <section class="viewer" id="viewer" aria-label="พื้นที่โมเดลสามมิติ">
 <video id="cameraVideo" muted autoplay playsinline></video><div id="canvasHost"></div>
-<div class="viewer-top"><div class="tag" id="modeTag"><i></i><span>3D VIEW</span></div><button id="resetBtn" class="icon-btn" aria-label="คืนมุมกล้อง"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 1-3-6M20 4v7h-7"/></svg></button></div>
+<div class="viewer-top"><div class="tag" id="modeTag"><i></i><span>3D VIEW</span></div><div class="viewer-tools"><button id="expandBtn" class="icon-btn" aria-label="ขยายเต็มหน้าจอ" title="ขยายเต็มหน้าจอ" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button><button id="resetBtn" class="icon-btn" aria-label="คืนมุมกล้อง"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 1-3-6M20 4v7h-7"/></svg></button></div></div>
 <canvas id="catGrain" hidden aria-hidden="true"></canvas><div id="catFlicker" hidden aria-hidden="true"></div><canvas id="bloodOverlay" hidden aria-hidden="true"></canvas>
 <div id="blackout" hidden><div class="blackout-inner"><svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg><span>กดปุ่มเพื่อเริ่ม</span></div></div>
 <div id="loading" role="status"><div class="load-ring"></div><div id="loadingText">กำลังโหลดโมเดล…</div><div class="loadbar"><span id="loadFill"></span></div></div>
 <div id="errorBox" hidden><strong>โหลดโมเดลไม่สำเร็จ</strong><p id="errorText"></p><button id="retryBtn">ลองอีกครั้ง</button></div>
 <div class="viewer-bottom"><span id="hint">ลากเพื่อหมุน · บีบสองนิ้วเพื่อซูม</span><span id="modelCount">01 / 05</span></div>
 <div id="arHint" hidden></div>
+<div id="expandedControls" hidden>
+  <div id="fullActions" aria-label="ท่าทางโมเดล"></div>
+  <div class="capture-bar"><button id="fullArBtn" class="icon-btn" title="เปิดหรือปิดกล้อง AR" aria-label="เปิดหรือปิดกล้อง AR"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M6 9l6-3 6 3v6l-6 3-6-3V9Z"/></svg></button><button id="photoBtn" aria-label="ถ่ายรูป" title="ถ่ายรูป"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button><button id="fullCloseBtn" class="icon-btn" title="ออกจากหน้าจอขยาย" aria-label="ออกจากหน้าจอขยาย"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+</div>
 </section>
 <section class="controls">
 <div class="model-head"><div><div class="eyebrow" id="category">MONSTER</div><h1 id="modelName">Godzilla</h1><p id="modelDesc">Original animation</p></div><span class="ready-dot" id="ready" title="สถานะโมเดล">กำลังโหลด</span></div>
@@ -34,5 +38,6 @@
 <aside id="drawer" hidden aria-label="เลือกโมเดล"><div class="drawer-header"><strong>เลือกโมเดล</strong><button id="closeMenu" class="icon-btn" aria-label="ปิดเมนู">×</button></div><nav id="modelMenu"></nav></aside>
 <div id="toast" role="status" hidden></div>
 <dialog id="credits"><button class="dialog-close" aria-label="ปิด">×</button><h2>เครดิต</h2><p>โมเดลและเสียงที่ผู้จัดทำเลือกใช้สำหรับงานสาธิตการเรียนรู้</p><ul><li>FNAF Rewritten Performance — Dot-e (CC BY), <a href="https://sketchfab.com/3d-models/fnaf-rewritten-performance-animation-and-models-507451ec52dc4879a8f55fdda4e0b171" target="_blank" rel="noopener">ต้นฉบับ</a></li><li>Godzilla / AE86 — ไฟล์โมเดลที่ผู้จัดทำส่งมา (Godzilla: ไฟล์ GLB รุ่นใหม่)</li><li>เสียงคำรามและเพลง Tokyo Drift — Myinstants, ตามลิงก์ที่ผู้จัดทำส่งมา</li><li>Cuts Cat — Smily horror monster โดย Bento (@gostbento), CC BY 4.0, <a href="https://sketchfab.com/3d-models/smily-horror-monster-3d3fc31eddaa409a8f2df564823154e1" target="_blank" rel="noopener">ต้นฉบับ</a> · ปรับแสงและท่าทางในโปรเจกต์นี้</li><li>เสียง Cuts Cat — Dragon Studio (I See You Creepy Ghost Whisper) · เสียงหายใจสังเคราะห์ · <a href="https://www.myinstants.com/en/instant/loud-jumpscare-1-real-76336/" target="_blank" rel="noopener">Loud jumpscare 1 (real) — Myinstants</a></li><li>แค่เท่านั้น — Better Weather, ไฟล์ผู้จัดทำส่งมา</li><li>เสียงเครื่องยนต์และยาง — สังเคราะห์สำหรับโปรเจกต์นี้</li><li><a href="https://sketchfab.com/3d-models/4asw-g-08-gundam-barbatos-4th-form-27ae1f41fa6c4cd5a46d4a1c955b5b2a" target="_blank" rel="noopener">Gundam Barbatos 4th Form</a> โดย みそ太郎 (@nama_140), CC BY-NC · Moon — ไฟล์โมเดลที่ผู้จัดทำส่งมา · คงคลิปต้นฉบับและจัดแสงใหม่</li><li>Three.js — MIT license</li></ul><p>โปรดตรวจสอบสิทธิ์ของโมเดลและเพลงก่อนนำขึ้นเว็บสาธารณะ</p></dialog>
-</div><script type="module" src="./app.js"></script>
+<dialog id="photoDialog" aria-labelledby="photoTitle"><div class="photo-head"><h2 id="photoTitle">ภาพถ่ายโมเดล</h2><button id="photoClose" class="icon-btn" aria-label="ปิดภาพถ่าย">×</button></div><img id="photoPreview" alt="ภาพที่ถ่ายจากฉากโมเดล"><p>บันทึกภาพ หรือแตะภาพค้างไว้เพื่อบันทึกบน iPhone</p><div class="photo-actions"><a id="photoDownload" download="AR-Gallery.png">บันทึกภาพ</a><button id="photoShare" hidden>แชร์ภาพ</button></div></dialog>
+</div><script type="module" src="./app.js?v=12"></script>
 </body></html>
