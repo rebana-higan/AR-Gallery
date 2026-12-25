@@ -5,6 +5,9 @@
 <meta name="theme-color" content="#101316"><title>AR Gallery — 3D Showcase</title>
 <link rel="stylesheet" href="./style.css?v=12">
 <script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<style>
+#credits .gallery-author{padding:20px 18px;margin:18px 0 12px;border:1px solid #32544b;background:#172c27;border-radius:14px}#credits .gallery-author strong{display:block;font-size:21px;line-height:1.45;color:#ebf6f0}#credits .gallery-author p{margin:8px 0 0;color:#a4cdbd;font-size:15px;line-height:1.5}#credits .gallery-credit-sources{margin-top:18px;color:var(--sub);font-size:12px}#credits .gallery-credit-sources summary{cursor:pointer;color:#8cc5ae}#credits .gallery-credit-sources ul{padding-left:20px}
+</style>
 </head>
 <body>
 <div id="app">
@@ -33,11 +36,11 @@
 <p id="modeNote">โหมด 3D พร้อมใช้งาน • AR ต้องอนุญาตกล้อง</p>
 </section>
 </main>
-<footer><span>AR Gallery • 5 โมเดล</span><button id="creditsBtn">เครดิต</button></footer>
+<footer><span>AR Gallery • 5 โมเดล</span><button id="creditsBtn">ผู้จัดทำ</button></footer>
 <div id="drawerBackdrop" hidden></div>
 <aside id="drawer" hidden aria-label="เลือกโมเดล"><div class="drawer-header"><strong>เลือกโมเดล</strong><button id="closeMenu" class="icon-btn" aria-label="ปิดเมนู">×</button></div><nav id="modelMenu"></nav></aside>
 <div id="toast" role="status" hidden></div>
-<dialog id="credits"><button class="dialog-close" aria-label="ปิด">×</button><h2>เครดิต</h2><p>โมเดลและเสียงที่ผู้จัดทำเลือกใช้สำหรับงานสาธิตการเรียนรู้</p><ul><li>FNAF Rewritten Performance — Dot-e (CC BY), <a href="https://sketchfab.com/3d-models/fnaf-rewritten-performance-animation-and-models-507451ec52dc4879a8f55fdda4e0b171" target="_blank" rel="noopener">ต้นฉบับ</a></li><li>Godzilla / AE86 — ไฟล์โมเดลที่ผู้จัดทำส่งมา (Godzilla: ไฟล์ GLB รุ่นใหม่)</li><li>เสียงคำรามและเพลง Tokyo Drift — Myinstants, ตามลิงก์ที่ผู้จัดทำส่งมา</li><li>Cuts Cat — Smily horror monster โดย Bento (@gostbento), CC BY 4.0, <a href="https://sketchfab.com/3d-models/smily-horror-monster-3d3fc31eddaa409a8f2df564823154e1" target="_blank" rel="noopener">ต้นฉบับ</a> · ปรับแสงและท่าทางในโปรเจกต์นี้</li><li>เสียง Cuts Cat — Dragon Studio (I See You Creepy Ghost Whisper) · เสียงหายใจสังเคราะห์ · <a href="https://www.myinstants.com/en/instant/loud-jumpscare-1-real-76336/" target="_blank" rel="noopener">Loud jumpscare 1 (real) — Myinstants</a></li><li>แค่เท่านั้น — Better Weather, ไฟล์ผู้จัดทำส่งมา</li><li>เสียงเครื่องยนต์และยาง — สังเคราะห์สำหรับโปรเจกต์นี้</li><li><a href="https://sketchfab.com/3d-models/4asw-g-08-gundam-barbatos-4th-form-27ae1f41fa6c4cd5a46d4a1c955b5b2a" target="_blank" rel="noopener">Gundam Barbatos 4th Form</a> โดย みそ太郎 (@nama_140), CC BY-NC · Moon — ไฟล์โมเดลที่ผู้จัดทำส่งมา · คงคลิปต้นฉบับและจัดแสงใหม่</li><li>Three.js — MIT license</li></ul><p>โปรดตรวจสอบสิทธิ์ของโมเดลและเพลงก่อนนำขึ้นเว็บสาธารณะ</p></dialog>
+<dialog id="credits" aria-labelledby="authorHeading"><button class="dialog-close" aria-label="ปิด">×</button><h2 id="authorHeading">ชื่อผู้จัดทำ</h2><div class="gallery-author"><strong>นายธนาวัชร สงวนจิตต์</strong><p>รหัสนักศึกษา 68319100017</p></div><p class="gallery-credit-sources">เพลงประกอบจาก YouTube</p></dialog>
 <dialog id="photoDialog" aria-labelledby="photoTitle"><div class="photo-head"><h2 id="photoTitle">ภาพถ่ายโมเดล</h2><button id="photoClose" class="icon-btn" aria-label="ปิดภาพถ่าย">×</button></div><img id="photoPreview" alt="ภาพที่ถ่ายจากฉากโมเดล"><p>บันทึกภาพ หรือแตะภาพค้างไว้เพื่อบันทึกบน iPhone</p><div class="photo-actions"><a id="photoDownload" download="AR-Gallery.png">บันทึกภาพ</a><button id="photoShare" hidden>แชร์ภาพ</button></div></dialog>
 </div><script type="module" src="./app.js?v=12"></script>
 </body></html>
