@@ -4,7 +4,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {hoverClip,polishRobot,createStation} from './blastrizer.js';
 import {horizontalFloor,walkPath,driftLoop} from './world-ar.js';
-import {supportsQuickLook,openQuickLook,resetQuickLook} from './quick-look.js';
+import {supportsQuickLook,openQuickLook,resetQuickLook} from './quick-look.js?v=16';
 
 const $=id=>document.getElementById(id);
 const config=[
@@ -30,6 +30,7 @@ const fill=new THREE.DirectionalLight(0xffffff,.8);fill.position.set(0,2,-1);sce
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.enablePan=true;controls.minPolarAngle=.12;controls.maxPolarAngle=Math.PI*.92;controls.minDistance=.45;controls.maxDistance=18;controls.rotateSpeed=.7;controls.zoomSpeed=.8;
 const anchor=new THREE.Group();scene.add(anchor);const motionRoot=new THREE.Group();anchor.add(motionRoot);const normalized=new THREE.Group();motionRoot.add(normalized);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(18,18),new THREE.ShadowMaterial({opacity:.24}));ground.rotation.x=-Math.PI/2;ground.position.y=-.012;ground.receiveShadow=true;anchor.add(ground);
+let catHall=null;
 let moonGroup=null,spaceStation=null,blastIdle=null,blastHover=null,blastFinished=null;
 const glowOnly={value:0},godCharge={value:-.25},godStrength={value:0};
 let godMaterials=[],carParked=false,zombieCam=null,idleTime=0,walkPhase=0,godForwardYaw=0,worldAnchor=null,lastHit=null,arStarting=false,arPlacementToken=0,hasFloorReference=false;
@@ -287,9 +288,9 @@ async function loadModelFile(c,onProgress){
 async function selectModel(c){
  resetQuickLook();resetQuickLookLabels();
  const token=++loadToken;stopAction(true);if(arMode==='xr')restartScan();idleTime=0;walkPhase=0;godForwardYaw=0;motionRoot.position.set(0,0,0);motionRoot.rotation.set(0,0,0);busy=true;model=null;current=c;carParked=false;zombieCam=null;controls.enabled=arMode!=='xr';setupUi();$('loading').hidden=false;$('errorBox').hidden=true;$('blackout').hidden=true;$('loadingText').textContent='กำลังโหลด '+c.name+'…';$('loadFill').style.width='8%';$('ready').textContent='กำลังโหลด';$('ready').classList.remove('ok');
- if(spaceStation){spaceStation.mixer.stopAllAction();anchor.remove(spaceStation.group);disposeTree(spaceStation.group);spaceStation=null;}blastIdle=null;blastHover=null;blastFinished=null;if(moonGroup){anchor.remove(moonGroup);disposeTree(moonGroup);moonGroup=null;}if(beam){anchor.remove(beam);disposeTree(beam);beam=null;}if(smoke){anchor.remove(smoke);disposeTree(smoke);smoke=null;smokeItems=[];}disposeTree(normalized);normalized.clear();normalized.position.set(0,0,0);normalized.scale.setScalar(1);mixer=null;clips=[];bones.clear();rest.clear();stage=null;trackMesh=null;activeAction=null;baseAction=null;secondAction=null;modelGroup=new THREE.Group();normalized.add(modelGroup);
+ if(catHall){anchor.remove(catHall);disposeTree(catHall);catHall=null;}if(spaceStation){spaceStation.mixer.stopAllAction();anchor.remove(spaceStation.group);disposeTree(spaceStation.group);spaceStation=null;}blastIdle=null;blastHover=null;blastFinished=null;if(moonGroup){anchor.remove(moonGroup);disposeTree(moonGroup);moonGroup=null;}if(beam){anchor.remove(beam);disposeTree(beam);beam=null;}if(smoke){anchor.remove(smoke);disposeTree(smoke);smoke=null;smokeItems=[];}disposeTree(normalized);normalized.clear();normalized.position.set(0,0,0);normalized.scale.setScalar(1);mixer=null;clips=[];bones.clear();rest.clear();stage=null;trackMesh=null;activeAction=null;baseAction=null;secondAction=null;modelGroup=new THREE.Group();normalized.add(modelGroup);
  try{
-  const promises=[loadModelFile(c,e=>{if(token===loadToken&&e.total)$('loadFill').style.width=Math.min(95,10+e.loaded/e.total*80)+'%';})];if(c.track)promises.push(loader.loadAsync(file(c.track)));if(c.key==='gundam')promises.push(loader.loadAsync(file('Moon.glb')));if(c.key==='blastrizer')promises.push(loader.loadAsync(file('Space_Station.glb')));
+  const promises=[loadModelFile(c,e=>{if(token===loadToken&&e.total)$('loadFill').style.width=Math.min(95,10+e.loaded/e.total*80)+'%';})];if(c.track)promises.push(loader.loadAsync(file(c.track)));if(c.key==='gundam')promises.push(loader.loadAsync(file('Moon.glb')));if(c.key==='blastrizer')promises.push(loader.loadAsync(file('Space_Station.glb')));if(c.key==='zombie')promises.push(loader.loadAsync('./assets/ar/hallway.glb?v=16'));
   const [gltf,track]=await Promise.all(promises);if(token!==loadToken){disposeTree(gltf.scene);if(track)disposeTree(track.scene);return;}
   model=gltf.scene;modelGroup.add(model);setMeshFlags(model);clips=gltf.animations;mixer=new THREE.AnimationMixer(model);model.traverse(x=>{if(x.isBone){bones.set(x.name,x);if(x.userData?.name)bones.set(x.userData.name,x);}});
   if(c.key==='blastrizer'){
@@ -331,14 +332,20 @@ async function selectModel(c){
   normalized.updateMatrixWorld(true);ground.visible=c.key!=='ae86'&&c.key!=='gundam'&&c.key!=='blastrizer'&&arMode!=='xr';
   if(c.key==='godzilla'){beam=makeBeam();const nose=bonePos('Bn_Nose_00_087'),neck=bonePos('Bip001_Neck1_072');if(nose&&neck){const d=motionRoot.worldToLocal(nose).sub(motionRoot.worldToLocal(neck));godForwardYaw=Math.atan2(d.x,d.z);}}
   if(c.key==='ae86'){smoke=makeSmoke();carParked=false;modelGroup.visible=true;}
-  if(c.key==='zombie'){$('blackout').hidden=false;ground.visible=false;}clearCatEffects();$('viewer').classList.toggle('cat-scene',c.key==='zombie');$('viewer').classList.toggle('space-scene',c.key==='gundam');$('viewer').classList.toggle('blastrizer-scene',c.key==='blastrizer');setLighting(c.key==='zombie');
+  if(c.key==='zombie'){
+   catHall=new THREE.Group();const hall=track.scene;hall.scale.set(.18,.17,.075);hall.position.y=.17;
+   const removed=new Set(['Cube003','Cube005','Cube007','Cube014','Cube015','Plane001','Plane004','Plane006','Plane007','Sphere005','Sphere006','Torus001']);
+   hall.traverse(o=>{const n=o.name.replace(/[^a-zA-Z0-9]/g,'');if(removed.has(n))o.visible=false;if(new Set(['Cube001','Cube011','Cube012','Cube013','Plane010','Plane011','Plane012','Plane013','Plane014']).has(n)){o.scale.y*=.43;o.position.y*=.43;}if(o.isMesh&&o.name.replace(/[^a-zA-Z0-9]/g,'')==='Sphere001'){o.material=o.material.clone();o.material.emissive?.set(0xff1808);o.material.emissiveIntensity=1.9;}});
+   catHall.add(hall);const light=new THREE.PointLight(0xe7ddff,15,5,2);light.position.set(0,2.0,1.45);catHall.add(light);const red=new THREE.PointLight(0xff1122,8,4,2);red.position.set(0,1.5,-2.8);catHall.add(red);
+   catHall.visible=arMode==='xr';anchor.add(catHall);$('blackout').hidden=arMode==='xr';ground.visible=false;
+  }clearCatEffects();$('viewer').classList.toggle('cat-scene',c.key==='zombie');$('viewer').classList.toggle('space-scene',c.key==='gundam');$('viewer').classList.toggle('blastrizer-scene',c.key==='blastrizer');setLighting(c.key==='zombie');
   if(arMode==='xr'){anchor.visible=placed;}else{anchor.visible=true;resetView();}if(c.key==='zombie')modelGroup.visible=false;
   busy=false;startBackgroundMotion();$('ready').textContent='พร้อม';$('ready').classList.add('ok');$('loadFill').style.width='100%';$('loading').hidden=true;updateButtons();
   window.dispatchEvent(new CustomEvent('modelready',{detail:c.key}));
  }catch(e){if(token!==loadToken)return;console.error(e);busy=false;model=null;$('loading').hidden=true;$('errorBox').hidden=false;$('errorText').textContent=e.message||'กรุณาลองใหม่';$('ready').textContent='ไม่พร้อม';updateButtons();}
 }
 $('retryBtn').onclick=()=>selectModel(current);
-function stopAction(switching=false){clearCatEffects();stopAudio();anim=null;$('playing').hidden=true;$('progress').style.width='0%';if(beam)beam.visible=false;hideSmoke();if(!current||!model||switching){return;}mixer?.stopAllAction();activeAction=null;baseAction=null;secondAction=null;resetTransforms();if(current.key==='blastrizer'){startBlastIdle();modelGroup.rotation.y=.61;}else if(current.key==='godzilla'){freezePose();godGlow(.035);}else if(current.key==='zombie'){freezePose();if(modelGroup)modelGroup.visible=false;$('blackout').hidden=false;controls.enabled=arMode!=='xr';setLighting(true);if(zombieCam&&arMode!=='xr'){camera.position.copy(zombieCam.position);controls.target.copy(zombieCam.target);controls.update();}zombieCam=null;}else if(current.key==='ae86'||current.key==='fnaf'||current.key==='gundam'){freezePose();if(current.key==='gundam')modelGroup.rotation.y=.09;if(current.key==='ae86'){modelGroup.visible=true;carParked=false;}}startBackgroundMotion();updateButtons();}
+function stopAction(switching=false){clearCatEffects();stopAudio();anim=null;$('playing').hidden=true;$('progress').style.width='0%';if(beam)beam.visible=false;hideSmoke();if(!current||!model||switching){return;}mixer?.stopAllAction();activeAction=null;baseAction=null;secondAction=null;resetTransforms();if(current.key==='blastrizer'){startBlastIdle();modelGroup.rotation.y=.61;}else if(current.key==='godzilla'){freezePose();godGlow(.035);}else if(current.key==='zombie'){freezePose();if(modelGroup)modelGroup.visible=false;$('blackout').hidden=arMode==='xr';controls.enabled=arMode!=='xr';setLighting(true);if(zombieCam&&arMode!=='xr'){camera.position.copy(zombieCam.position);controls.target.copy(zombieCam.target);controls.update();}zombieCam=null;}else if(current.key==='ae86'||current.key==='fnaf'||current.key==='gundam'){freezePose();if(current.key==='gundam')modelGroup.rotation.y=.09;if(current.key==='ae86'){modelGroup.visible=true;carParked=false;}}startBackgroundMotion();updateButtons();}
 function startBackgroundMotion(){
  if(!model||!mixer)return;
  if(current.key==='godzilla'){
@@ -384,7 +391,7 @@ function startAction(id){
   else{begin(id,11.6,'godsound');startMusic('Godzilla_Atomic_Sync.mp3',.65);}
  }else if(current.key==='zombie'){
   modelGroup.visible=true;if(arMode!=='xr'){resetView();zombieCam={position:camera.position.clone(),target:controls.target.clone()};controls.enabled=false;}
-  begin(id,8.23,'catsound');$('playing').hidden=true;modelGroup.visible=false;$('blackout').hidden=false;$('viewer').classList.add('cat-suspense','cat-dark');startMusic('Cuts_Cat_Whisper_Jumpscare.mp3',.70);
+  begin(id,8.23,'catsound');$('playing').hidden=true;modelGroup.visible=false;$('blackout').hidden=arMode==='xr';$('viewer').classList.add('cat-suspense','cat-dark');startMusic('Cuts_Cat_Whisper_Jumpscare.mp3',.70);
  }else if(current.key==='ae86'){
   begin(id,26.57,'music');modelGroup.visible=true;carParked=false;startMusic('Tokyo_Drift.mp3',.63);media.engine=fx('Engine_Loop.wav',.23,true);if(baseAction)baseAction.paused=true;if(arMode!=='xr')resetView();
  }else if(current.key==='fnaf'){
@@ -485,13 +492,13 @@ function zombiePose(t){
  const v=$('viewer'),dark=(t<CAT_SHADOW)||(t>=CAT_BLACKOUT&&t<CAT_RETURN);
  const attacking=t>=CAT_REVEAL,elapsed=Math.max(0,t-CAT_REVEAL);
  v.classList.toggle('cat-dark',dark);v.classList.toggle('cat-silhouette',!dark&&!attacking);
- v.classList.toggle('cat-reveal',!dark);$('blackout').hidden=!dark;
+ v.classList.toggle('cat-reveal',!dark);$('blackout').hidden=arMode==='xr'||!dark;
  modelGroup.visible=!dark;$('catGrain').hidden=dark;
  if(dark){catRed.intensity=catCyan.intensity=0;return;}
  drawGrain(t);
  // Actual 3D distance, not a 2D zoom illusion. A tiny silhouette at the far end of the view.
- const far=V(.63/modelScale,-.28/modelScale,-5.7/modelScale);
- const p=attacking?ramp(elapsed,0,reduceMotion.matches?.82:CAT_LUNGE):0;
+ const inAR=arMode==='xr';const far=inAR?V(0,.17/modelScale,-2.0/modelScale):V(.63/modelScale,-.28/modelScale,-5.7/modelScale);
+ const p=attacking?ramp(elapsed,0,inAR?1.05:(reduceMotion.matches?.82:CAT_LUNGE)):0;
  if(!attacking){
   const first=t<CAT_BLACKOUT;
   const q=first?ramp(t,CAT_SHADOW,CAT_SHADOW+.75):ramp(t,CAT_RETURN,CAT_REVEAL);
@@ -503,11 +510,11 @@ function zombiePose(t){
   if(first&&t>CAT_BLACKOUT-.22){const fade=1-ramp(t,CAT_BLACKOUT-.22,CAT_BLACKOUT);catRed.intensity*=fade;catCyan.intensity*=fade;}
   return;
  }
- if(!anim.cues.has('attack')){anim.cues.add('attack');v.classList.add('cat-attack');$('bloodOverlay').hidden=false;$('catFlicker').hidden=false;}
+ if(!anim.cues.has('attack')){anim.cues.add('attack');v.classList.add('cat-attack');$('bloodOverlay').hidden=arMode==='xr';$('catFlicker').hidden=arMode==='xr';}
  // The lunge accelerates from the same distant position and ends at the lens.
  const post=Math.max(0,elapsed-CAT_LUNGE);
  baseAction.time=1.21+.065*Math.sin(post*7.1);mixer.update(0);
- modelGroup.position.copy(far).lerp(V(0,modelHeight*.034,modelHeight*.24),p);
+ modelGroup.position.copy(far).lerp(inAR?V(0,.17/modelScale,2.0/modelScale):V(0,modelHeight*.034,modelHeight*.24),p);if(inAR)modelGroup.position.y+=Math.sin(Math.PI*p)*.28/modelScale;
  modelGroup.updateMatrixWorld(true);
  const faceRaw=posRaw('frontface_07')||posRaw('head_05'),h=modelHeight;
  if(faceRaw)for(const side of ['L','R']){
@@ -652,7 +659,7 @@ async function enterCamera(){if(!navigator.mediaDevices?.getUserMedia){toast('�
  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});$('cameraVideo').srcObject=stream;await $('cameraVideo').play();arMode='camera';$('viewer').classList.add('camera');$('modeTag').querySelector('span').textContent='CAMERA AR';$('arBtn').classList.add('on');$('arBtn').querySelector('span').textContent='ปิดกล้อง AR';$('modeNote').textContent='โหมดกล้อง • โมเดลวางบนภาพ ไม่ได้ล็อกกับพื้นจริง';$('hint').textContent='ปัดหมุน · ซูม · ลากสองนิ้วเพื่อเลื่อน';ground.visible=false;resize();toast('เปิดกล้องแล้ว');
  }catch(e){stream?.getTracks().forEach(t=>t.stop());stream=null;toast('เปิดกล้องไม่ได้: '+(e.name==='NotAllowedError'?'กรุณาอนุญาตกล้อง':e.message));}}
 function closeCamera(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('cameraVideo').pause();$('cameraVideo').srcObject=null;$('viewer').classList.remove('camera');set3dMode();}
-function set3dMode(){arAutoRemaining=0;if(arMode==='xr'&&anim)stopAction();arMode='3d';document.body.classList.remove('xr','xr-scanning');$('modeTag').querySelector('span').textContent='3D VIEW';$('arBtn').classList.remove('on');$('arBtn').querySelector('span').textContent='เปิดกล้อง AR';$('modeNote').textContent='โหมด 3D • AR สแกนพื้นจริงบน iPhone และ Android ที่รองรับ';$('hint').textContent='ลากเพื่อหมุน · บีบสองนิ้วเพื่อซูม';$('arHint').hidden=true;anchor.position.set(0,0,0);anchor.quaternion.identity();anchor.scale.setScalar(1);anchor.visible=true;ground.visible=current?.key!=='ae86'&&current?.key!=='zombie'&&current?.key!=='gundam'&&current?.key!=='blastrizer';if(spaceStation)spaceStation.group.visible=true;controls.enabled=true;placed=false;resize();resetView();updateButtons();}
+function set3dMode(){if(catHall)catHall.visible=false;arAutoRemaining=0;if(arMode==='xr'&&anim)stopAction();arMode='3d';document.body.classList.remove('xr','xr-scanning');$('modeTag').querySelector('span').textContent='3D VIEW';$('arBtn').classList.remove('on');$('arBtn').querySelector('span').textContent='เปิดกล้อง AR';$('modeNote').textContent='โหมด 3D • AR สแกนพื้นจริงบน iPhone และ Android ที่รองรับ';$('hint').textContent='ลากเพื่อหมุน · บีบสองนิ้วเพื่อซูม';$('arHint').hidden=true;anchor.position.set(0,0,0);anchor.quaternion.identity();anchor.scale.setScalar(1);anchor.visible=true;ground.visible=current?.key!=='ae86'&&current?.key!=='zombie'&&current?.key!=='gundam'&&current?.key!=='blastrizer';if(spaceStation)spaceStation.group.visible=true;controls.enabled=true;placed=false;resize();resetView();updateButtons();}
 function restartScan(){
  arAutoRemaining=0;arAutoLast=null;
  if(current?.key==='zombie'&&anim)stopAction();
@@ -665,7 +672,7 @@ function placeXR(){
  anchor.position.setFromMatrixPosition(reticle.matrix);
  const cam=renderer.xr.getCamera(),dir=cam.getWorldPosition(V()).sub(anchor.position);
  anchor.quaternion.setFromAxisAngle(V(0,1,0),Math.atan2(dir.x,dir.z));
- const scale={godzilla:.63,zombie:.70,ae86:.32,fnaf:.55,gundam:.50,blastrizer:.40}[current.key]||.60;
+ const scale={godzilla:.83,zombie:.68,ae86:.55,fnaf:.75,gundam:.70,blastrizer:.63}[current.key]||.75;if(catHall)catHall.visible=current.key==='zombie';
  anchor.scale.setScalar(scale);anchor.visible=true;placed=true;reticle.visible=false;
  document.body.classList.remove('xr-scanning');$('arHint').hidden=false;
  $('arHint').textContent=current.key==='zombie'?'วางแล้ว · เอฟเฟกต์สยองขวัญจะเริ่มเอง':'วางแล้ว · เล่นท่าทางอัตโนมัติ · เดินดูรอบโมเดลได้';

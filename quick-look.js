@@ -27,12 +27,12 @@ export function openQuickLook(key,callbacks){
  }
  if(pending?.key===key){callbacks.notice('กำลังเตรียมโมเดล AR กรุณารอ');return;}
  resetQuickLook();const id=pickVariant(key),count=large[id];
- if(!count){callbacks.reset();launch(new URL('assets/ar/'+id+'.usdz',document.baseURI).href);return;}
+ if(!count){callbacks.reset();launch(new URL('assets/ar/'+id+'.usdz?v=16',document.baseURI).href);return;}
  const controller=new AbortController();const token={key,controller};pending=token;callbacks.progress(0);
  (async()=>{
   try{
    const chunks=[];for(let i=1;i<=count;i++){
-    const res=await fetch(new URL('assets/ar/'+id+'.part'+i+'.bin',document.baseURI),{signal:controller.signal});if(!res.ok)throw Error('ดาวน์โหลดส่วน '+i+' ไม่สำเร็จ ('+res.status+')');
+    const res=await fetch(new URL('assets/ar/'+id+'.part'+i+'.bin?v=16',document.baseURI),{signal:controller.signal});if(!res.ok)throw Error('ดาวน์โหลดส่วน '+i+' ไม่สำเร็จ ('+res.status+')');
     chunks.push(await res.blob());if(pending!==token)return;callbacks.progress(i/count);
    }
    if(pending!==token)return;
