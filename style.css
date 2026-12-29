@@ -77,3 +77,11 @@ body.xr #expandBtn{display:none}
 .photo-actions{display:flex;gap:10px;justify-content:center}
 .photo-actions a,.photo-actions button{background:#2fd289;color:#10251c;font-weight:750;border-radius:11px;padding:11px 17px;text-decoration:none;font-size:14px}
 #photoDialog p{text-align:center}
+
+.viewer.blastrizer-scene:not(.camera){background:#121019;}body.xr .viewer.blastrizer-scene{background:transparent;}
+
+/* During placement, keep real-world floor visible even on the horror model. */
+body.xr.xr-scanning #blackout,body.xr.xr-scanning #catGrain,body.xr.xr-scanning #bloodOverlay,body.xr.xr-scanning #catFlicker{display:none!important}
+body.xr .viewer.cat-scene:not(.cat-suspense) #blackout{display:none!important}
+body.xr #arHint{pointer-events:none;background:#101e20e8;border:1px solid #4f8169;max-width:460px;margin:auto}
+body.xr .viewer{background:transparent!important}

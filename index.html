@@ -3,10 +3,20 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101316"><title>AR Gallery — 3D Showcase</title>
-<link rel="stylesheet" href="./style.css?v=12">
+<link rel="stylesheet" href="./style.css?v=15">
 <script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 <style>
-#credits .gallery-author{padding:20px 18px;margin:18px 0 12px;border:1px solid #32544b;background:#172c27;border-radius:14px}#credits .gallery-author strong{display:block;font-size:21px;line-height:1.45;color:#ebf6f0}#credits .gallery-author p{margin:8px 0 0;color:#a4cdbd;font-size:15px;line-height:1.5}#credits .gallery-credit-sources{margin-top:18px;color:var(--sub);font-size:12px}#credits .gallery-credit-sources summary{cursor:pointer;color:#8cc5ae}#credits .gallery-credit-sources ul{padding-left:20px}
+#credits{width:min(460px,90vw);padding:30px;border:1px solid #35483f;border-radius:16px;background:linear-gradient(145deg,#1d2825,#171b1e 72%);color:#e5f0ea}
+#credits h2{font-size:23px;margin:0 0 27px;letter-spacing:.01em}
+#credits .credit-identity{border-left:3px solid #36cf92;padding:1px 0 1px 17px;margin:0 0 26px}
+#credits .credit-identity small{display:block;font-size:12px;line-height:1.3;color:#80c7ab;margin-bottom:7px;letter-spacing:.08em}
+#credits .credit-identity h3{font-size:clamp(18px,4.5vw,23px);font-weight:700;line-height:1.5;color:#f2f7f4;margin:0}
+#credits .credit-info{padding:0;margin:0}
+#credits .credit-info div{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 0;border-top:1px solid #32413b}
+#credits .credit-info dt{font-size:13px;color:#97aaa2}
+#credits .credit-info dd{margin:0;font-size:15px;font-weight:650;color:#d5f2e2;text-align:right;overflow-wrap:anywhere}
+#credits .credit-info .student-id{font-variant-numeric:tabular-nums;letter-spacing:.045em}
+@media(max-width:420px){#credits{padding:23px}#credits .credit-info div{gap:10px}#credits .credit-info dd{font-size:14px}}
 </style>
 </head>
 <body>
@@ -20,7 +30,7 @@
 <div id="blackout" hidden><div class="blackout-inner"><svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg><span>กดปุ่มเพื่อเริ่ม</span></div></div>
 <div id="loading" role="status"><div class="load-ring"></div><div id="loadingText">กำลังโหลดโมเดล…</div><div class="loadbar"><span id="loadFill"></span></div></div>
 <div id="errorBox" hidden><strong>โหลดโมเดลไม่สำเร็จ</strong><p id="errorText"></p><button id="retryBtn">ลองอีกครั้ง</button></div>
-<div class="viewer-bottom"><span id="hint">ลากเพื่อหมุน · บีบสองนิ้วเพื่อซูม</span><span id="modelCount">01 / 05</span></div>
+<div class="viewer-bottom"><span id="hint">ลากเพื่อหมุน · บีบสองนิ้วเพื่อซูม</span><span id="modelCount">01 / 06</span></div>
 <div id="arHint" hidden></div>
 <div id="expandedControls" hidden>
   <div id="fullActions" aria-label="ท่าทางโมเดล"></div>
@@ -33,14 +43,14 @@
 <div id="actionBar" class="actionbar"></div>
 <div id="playing" class="playing" hidden><span id="playingLabel"></span><span id="timeLabel"></span><div class="track"><span id="progress"></span></div></div>
 <button id="arBtn" class="ar-btn"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M6 9l6-3 6 3v6l-6 3-6-3V9Zm6 3 6-3m-6 3L6 9m6 3v6"/></svg><span>เปิดกล้อง AR</span></button>
-<p id="modeNote">โหมด 3D พร้อมใช้งาน • AR ต้องอนุญาตกล้อง</p>
+<p id="modeNote">โหมด 3D • AR สแกนพื้นจริงบน iPhone และ Android ที่รองรับ</p>
 </section>
 </main>
-<footer><span>AR Gallery • 5 โมเดล</span><button id="creditsBtn">ผู้จัดทำ</button></footer>
+<footer><span>AR Gallery • 6 โมเดล</span><button id="creditsBtn">เครดิต</button></footer>
 <div id="drawerBackdrop" hidden></div>
 <aside id="drawer" hidden aria-label="เลือกโมเดล"><div class="drawer-header"><strong>เลือกโมเดล</strong><button id="closeMenu" class="icon-btn" aria-label="ปิดเมนู">×</button></div><nav id="modelMenu"></nav></aside>
 <div id="toast" role="status" hidden></div>
-<dialog id="credits" aria-labelledby="authorHeading"><button class="dialog-close" aria-label="ปิด">×</button><h2 id="authorHeading">ชื่อผู้จัดทำ</h2><div class="gallery-author"><strong>นายธนาวัชร สงวนจิตต์</strong><p>รหัสนักศึกษา 68319100017</p></div><p class="gallery-credit-sources">เพลงประกอบจาก YouTube</p></dialog>
+<dialog id="credits" aria-labelledby="authorHeading"><button class="dialog-close" aria-label="ปิด">×</button><h2 id="authorHeading">เครดิต</h2><div class="credit-identity"><small>ผู้จัดทำ AR Gallery</small><h3>นายธนาวัชร สงวนจิตต์</h3></div><dl class="credit-info"><div><dt>รหัสนักศึกษา</dt><dd class="student-id">68319100017</dd></div><div><dt>เพลงประกอบ</dt><dd>YouTube</dd></div></dl></dialog>
 <dialog id="photoDialog" aria-labelledby="photoTitle"><div class="photo-head"><h2 id="photoTitle">ภาพถ่ายโมเดล</h2><button id="photoClose" class="icon-btn" aria-label="ปิดภาพถ่าย">×</button></div><img id="photoPreview" alt="ภาพที่ถ่ายจากฉากโมเดล"><p>บันทึกภาพ หรือแตะภาพค้างไว้เพื่อบันทึกบน iPhone</p><div class="photo-actions"><a id="photoDownload" download="AR-Gallery.png">บันทึกภาพ</a><button id="photoShare" hidden>แชร์ภาพ</button></div></dialog>
-</div><script type="module" src="./app.js?v=12"></script>
+</div><script type="module" src="./app.js?v=15"></script>
 </body></html>
